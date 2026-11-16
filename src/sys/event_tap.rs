@@ -105,7 +105,7 @@ pub struct EventTap {
 }
 
 impl EventTap {
-    /// Creates a tap on the current run loop (Rift input uses active HID).
+    /// Creates a tap on the current run loop.
     /// On failure the caller retains ownership of `user_info`.
     pub unsafe fn new(
         location: CGTapLoc,
@@ -130,8 +130,7 @@ impl EventTap {
         let port = unsafe {
             CGEvent::tap_create(
                 location,
-                // Append so active taps installed earlier at the HID level, such as
-                // Raycast's Hyper Key remap, see events before rift does.
+                // Give existing taps at this location the first chance to remap events.
                 CGTapPlace::TailAppendEventTap,
                 options,
                 mask,

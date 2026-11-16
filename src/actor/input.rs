@@ -1,4 +1,4 @@
-//! Keyboard, mouse and native gesture arbitration on one HID input thread.
+//! Keyboard, mouse and native gesture arbitration in the login session.
 
 use std::cell::{Cell, RefCell};
 use std::panic::AssertUnwindSafe;
@@ -260,7 +260,7 @@ impl Input {
 
         let tap = unsafe {
             crate::sys::event_tap::EventTap::new(
-                CGTapLoc::HIDEventTap,
+                CGTapLoc::SessionEventTap,
                 CGTapOpt::Default,
                 mask,
                 Some(input_callback),

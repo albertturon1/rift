@@ -22,15 +22,19 @@ fn main() {
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=assets");
     println!("cargo:rerun-if-changed=crates");
+    println!("cargo:rerun-if-env-changed=RIFT_BUILD_REVISION");
     let version = std::env::var("CARGO_PKG_VERSION").unwrap();
 
     let release_tag = format!("v{version}");
     let tagged = git(&["tag", "--points-at", "HEAD"])
         .is_some_and(|tags| tags.lines().any(|tag| tag == release_tag || tag == version));
     let dirty = git(&["diff", "HEAD", "--quiet"]).is_none();
-    let display_version = if (tagged && !dirty)
-        || git(&["rev-parse", "--is-inside-work-tree"]).is_none()
-    {
+    let release_revision = std::env::var("RIFT_BUILD_REVISION").ok().filter(|rev| {
+        matches!(rev.len(), 40 | 64) && rev.bytes().all(|byte| byte.is_ascii_hexdigit())
+    });
+    let display_version = if let Some(revision) = release_revision {
+        format!("{version}+{}", &revision[..12])
+    } else if (tagged && !dirty) || git(&["rev-parse", "--is-inside-work-tree"]).is_none() {
         version
     } else {
         let commit = git(&["rev-parse", "--short=12", "HEAD"]).unwrap_or_else(|| "unknown".into());
